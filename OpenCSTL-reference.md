@@ -8,6 +8,7 @@ Compiler support: <a href="https://gcc.gnu.org/">gcc</a>, <a href="https://clang
 
 ### Containers library
 
+### General utilities library
 
 ### Sorting library
 
