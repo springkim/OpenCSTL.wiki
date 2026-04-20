@@ -20,12 +20,12 @@ VECTOR는 크기가 동적으로 변하는 시퀀스 컨테이너로, C++ STL의
 |destroy|컨테이너 소멸자
 |assign|벡터에 새 값을 대입
 
-## Element access
+### Element access
 |Function|설명|
 |-|-|
 |v[i]|첨자 연산자 - n번째 요소에 접근(경계검사 없음|
 
-## Iterator
+### Iterator
 |Function|설명|
 |-|-|
 |begin|시작 반복자를 반환
@@ -33,7 +33,7 @@ VECTOR는 크기가 동적으로 변하는 시퀀스 컨테이너로, C++ STL의
 |rbrgin|역방향 시작 반복자를 반환
 |rend|영방향 끝 반복자를 반환.
 
-## Capacity
+### Capacity
 
 |Function|설명|
 |-|-|
@@ -42,7 +42,7 @@ VECTOR는 크기가 동적으로 변하는 시퀀스 컨테이너로, C++ STL의
 |reserve|저장 용량을 최소 n개 이상으로 확보|
 |[shrink_to_fit]|용량을 크기(size)에 맞게 축소|
 
-## Modifiers
+### Modifiers
 
 |Function|설명|
 |-|-|
@@ -53,5 +53,104 @@ VECTOR는 크기가 동적으로 변하는 시퀀스 컨테이너로, C++ STL의
 |pop_back|마지막 요소를 제거|
 |redize|요소 개수를 n으로 변경|
 
+### 탐색
+|Function|설명|
+|-|-|
+|find|지정한 요소를 검색|
+
+## Member function details
 
 
+<div align="center">
+<table>
+<tbody>
+<td align="center">
+<img width="2000" height="0"><br>
+<sub>VECTOR, new_vector</sub><br>
+<img width="2000" height="0">
+</td>
+</tbody>
+</table>
+</div>
+
+```c
+VECTOR(int) = new_vector(int);
+```
+요소 타입이 TYPE인 빈 벡터를 생성합니다. 반환값은 TYPE*로, 컨테이너 변수에 직접 대입해서 사용합니다
+
+#### Parameters
+
+|Type|요소 타입이 TYPE인 빈 벡터를 생성합니다. 반환값은 TYPE*로, 컨테이너 변수에 직접 대입해서 사용합니다|
+|-|-|
+
+#### Complexity
+
+`O(1)`
+
+#### Example
+
+```
+VECTOR(int) v = new_vector(int);
+VECTOR(double) v2 = new_vector(double);
+```
+* * *
+`destroy`
+
+```c
+void destroy(v)
+```
+
+벡터가 소유한 모든 메모리를 해제하고 포인터를 NULL로 설정합니다. 더 이상 사용하지 않는 벡터는 반드시 이 함수로 해제해야 메모리 누수를 방지할 수 있습니다.
+
+<div align="center">
+<table>
+<tbody>
+<td align="center">
+<img width="2000" height="0"><br>
+<sub>destroy</sub><br>
+<img width="2000" height="0">
+</td>
+</tbody>
+</table>
+</div>
+
+#### Complexity
+
+`O(1)`
+##### Example
+
+```c
+VECTOR(iny) v = new_vector(int)
+// v 사룔
+destroy(v)  // free가 아닌 destroy를 사용해야 함니다.
+
+```
+* * *
+<div align="center">
+<table>
+<tbody>
+<td align="center">
+<img width="2000" height="0"><br>
+<sub>assign</sub><br>
+<img width="2000" height="0">
+</td>
+</tbody>
+</table>
+</div>
+
+#### Complexity
+
+`O3'
+
+#### Example
+
+
+```c
+void assign(void* container,...)
+```
+```
+void assign(CTL,size_t m);                  // 모든 값을 0으로 채움
+void assign(CTL,size_t, <TYPE> value);     // 모든 값을 지장한 값으러 채움
+```
+
+벡터의 기존 내용을 대체하여, 값 value로 채워진 n개의 요소를 가지도록 합니다. 필요하면 용량이 재할당됩니다.
