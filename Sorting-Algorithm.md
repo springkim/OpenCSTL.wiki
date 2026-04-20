@@ -5,12 +5,14 @@
 * **rsort**: LSD Radix sort
 * **pmsort**: Parallel Merge sort
 
+### AMD Ryzen AI 9 HX 370
+
 |ENV/SORTING|qsort|msort|tsort|pdqsort|rsort|pmsort|
 |-|-|-|-|-|-|-|
 |Windows/GCC|3632.33|1985.04|1897.76|1731.67|834.42|904.90|
 |Windows/Clang|3579.19|1507.26|1864.56|1667.96|832.88|929.84|
 |Windows/MSVC|3735.54|2239.40|2031.28|2840.16|900.42|934.35|
-
+|Windows/TCC|5906.01|5467.04|5234.41|6196.76|2639.43|1374.25|
 
 ### Intel(R) Core(TM) Ultra 9 288V
 
