@@ -9,5 +9,6 @@
      <li><a href="https://github.com/springkim/OpenCSTL/wiki/SET"> SET </a ></li>
      <li><a href="https://github.com/springkim/OpenCSTL/wiki/MAP"> MAP </a ></li>
      <li><a href="https://github.com/springkim/OpenCSTL/wiki/UNORDERED_SET"> UNORDERED_SET</a ></li>
+     <li><a href="https://github.com/springkim/OpenCSTL/wiki/UNORDERED_MAP"> UNORDERED_MAP</a ></li>
    </ul>
 </ul>
