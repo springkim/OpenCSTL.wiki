@@ -23,7 +23,7 @@ VECTOR는 크기가 동적으로 변하는 시퀀스 컨테이너로, C++ STL의
 ## Element access
 |Function|설명|
 |-|-|
-|v[i]|첨자 연산자 - n번째 요소에 접근/(경계검사 없음|
+|v[i]|첨자 연산자 - n번째 요소에 접근(경계검사 없음|
 
 ## Iterator
 |Function|설명|
@@ -33,6 +33,25 @@ VECTOR는 크기가 동적으로 변하는 시퀀스 컨테이너로, C++ STL의
 |rbrgin|역방향 시작 반복자를 반환
 |rend|영방향 끝 반복자를 반환.
 
+## Capacity
+
+|Function|설명|
+|-|-|
+|size|요소 개수를 반환|
+|capacity| 요소 개수를 반환|
+|reserve|저장 용량을 최소 n개 이상으로 확보|
+|[shrink_to_fit]|용량을 크기(size)에 맞게 축소|
+
+## Modifiers
+
+|Function|설명|
+|-|-|
+|clear|모든 요소를 제거|
+|insert|지정 위치에 요소를 삽입|
+|erase|지정 범위의 요소를 제거|
+|push_back|끝에 요소를 추가|
+|pop_back|마지막 요소를 제거|
+|redize|요소 개수를 n으로 변경|
 
 
 
