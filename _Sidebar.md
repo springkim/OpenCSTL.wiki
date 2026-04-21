@@ -14,3 +14,4 @@
       - [[UNORDERED_SET]]
       - [[UNORDERED_MAP]]
   - [Sorting Algorithm](https://github.com/springkim/OpenCSTL/wiki/Sorting-Algorithm)
+  - [Logging library](https://github.com/springkim/OpenCSTL/wiki/Logging-library)
