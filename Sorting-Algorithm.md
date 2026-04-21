@@ -2,51 +2,54 @@
  
 OpenCSTL은 컨테이너 원소의 타입·규모·안정성 요구에 맞춰 선택할 수 있도록 **6가지 정렬 알고리즘**을 제공합니다. 모든 저수준 정렬 함수는 `qsort`와 동일한 `(void* base, size_t nmemb, size_t size, int (*cmp)(const void*, const void*))` 시그니처를 따르므로 libc `qsort`와 상호 치환이 가능합니다(단, `rsort`는 예외).
  
-* **qsort**: Default qsort
-* **msort**: Merge sort
-* **tsort**: Tim sort
-* **pdqsort**: Pattern-defeating Quicksort
-* **rsort**: LSD Radix sort
-* **pmsort**: Parallel Merge sort
+* **[qsort](https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/qsort?view=msvc-170)**: Default qsort (stdlib.h)
+* **[msort](https://github.com/springkim/OpenCSTL/blob/master/opencstl/msort.h)**: Merge sort
+* **[tsort](https://github.com/springkim/OpenCSTL/blob/master/opencstl/tsort.h)**: Tim sort
+* **[pdqsort](https://github.com/springkim/OpenCSTL/blob/master/opencstl/pdqsort.h)**: Pattern-defeating Quicksort
+* **[rsort](https://github.com/springkim/OpenCSTL/blob/master/opencstl/rsort.h)**: LSD Radix sort
+* **[pmsort](https://github.com/springkim/OpenCSTL/blob/master/opencstl/pmsort.h)**: Parallel Merge sort (pthread 사용)
 ---
  
 ## 1. Algorithms
  
-### 1.1 `qsort` — Default qsort
+### 1.1 😭 `qsort` — Default qsort
  
-libc가 제공하는 표준 `qsort`를 그대로 사용합니다. 별도 구현 없이 `<stdlib.h>`의 구현에 의존하므로 플랫폼과 컴파일러(특히 MSVC와 GCC)에 따라 성능 편차가 큽니다. 비교 기반·불안정 정렬이며, 일반적으로 introsort/quicksort로 구현되어 있습니다.
+`stdlib.h`에서 제공하는 표준 `qsort`를 그대로 사용합니다. 별도 구현 없이 `<stdlib.h>`의 구현에 의존하므로 플랫폼과 컴파일러(특히 MSVC와 GCC)에 따라 성능 편차가 큽니다. 비교 기반, 불안정 정렬이며, 일반적으로 introsort/quicksort로 구현되어 있습니다.
  
-- **Stability**: Unstable
-- **Time**: `O(N log N)` 평균, `O(N²)` 최악(구현에 따라 다름)
-- **Space**: `O(log N)`
-- **사용처**: 외부 의존성 없는 폴백(fallback). `bestsort.h`에서 TCC + macOS/Linux 조합의 `cstl_unstable_sort` 기본값으로 쓰입니다.
-### 1.2 `msort` — Merge sort
+- **안전성**: Unstable
+- **시간복잡도**: `O(N log N)` 평균, `O(N²)` 최악(구현에 따라 다름)
+- **공간복잡도**: `O(log N)`
+- **사용처**: 외부 의존성 없는 폴백(fallback). `bestsort.h`에서 TCC + macOS/Linux 조합의 `unstable_sort` 기본값으로 쓰입니다.
+
+### 1.2 🔥 `msort` — Merge sort
  
-bottom-up iterative merge sort입니다. 내부적으로 `MSORT_ISORT_THRESH = 32` 블록 단위로 먼저 binary insertion sort(`isort`)로 정렬한 뒤 병합을 수행합니다. 병합 단계에서는 이미 정렬된 경계(`a[len1-1] <= a[len1]`)를 감지해 병합을 건너뛰며, `len1 <= len2`에 따라 좌측/우측 중 작은 쪽만 보조 버퍼로 복사하는 "smaller half buffering" 최적화를 사용합니다.
- 
-```c
-void msort(void *base, size_t nmemb, size_t size,
-           int (*compar)(const void *, const void *));
-```
- 
-- **Stability**: **Stable**
-- **Time**: `O(N log N)` (최선·평균·최악 모두)
-- **Space**: `O(N/2)` (보조 버퍼 `calloc((nmemb+1)/2, size)`)
-- **특징**: 캐시 지역성이 준수하고, 이미 정렬된 구간에서 병합을 건너뛰어 부분 정렬 입력에 강합니다. Clang/Linux 환경에서 가장 빠른 안정 정렬이어서 해당 조합의 `cstl_best_stable_sort`로 선택됩니다.
-### 1.3 `tsort` — Tim sort
- 
-Python·Java의 Timsort를 C로 이식한 구현입니다. 입력을 자연 런(natural run)으로 분할하고, 각 런이 `minrun`(32~64) 미만이면 binary insertion sort로 확장합니다. 분할된 런은 스택에 쌓고 **merge_collapse** 불변식을 유지하며 병합합니다. Galloping mode를 지원해 한쪽 시퀀스에서 연속된 원소가 반대쪽을 크게 앞지를 때 이진 탐색 기반 점프 병합으로 전환합니다.
+bottom-up iterative merge sort입니다. 내부적으로 `MSORT_ISORT_THRESH = 32` 블록 단위로 먼저 binary insertion sort(`[isort](https://github.com/springkim/OpenCSTL/blob/master/opencstl/isort.h)`)로 정렬한 뒤 병합을 수행합니다. 병합 단계에서는 이미 정렬된 경계(`a[len1-1] <= a[len1]`)를 감지해 병합을 건너뛰며, `len1 <= len2`에 따라 좌측/우측 중 작은 쪽만 보조 버퍼로 복사하는 "smaller half buffering" 최적화를 사용합니다.
  
 ```c
-void tsort(void *mem, const size_t len, const size_t size_elem,
-           int (*cmp)(const void *, const void *));
+void msort(void *base, size_t number, size_t width, CSTL_COMPARE compare);
 ```
  
-- **Stability**: **Stable**
-- **Time**: `O(N)` 최선(이미 정렬된 경우), `O(N log N)` 평균·최악
-- **Space**: `O(N)` (보조 버퍼 `malloc(len * sz)`)
-- **특징**: 실세계의 부분 정렬 입력에 대해 거의 선형 시간에 가까운 성능을 보입니다. 대부분의 OS/컴파일러 조합에서 `cstl_best_stable_sort`의 기본값입니다.
-### 1.4 `pdqsort` — Pattern-defeating Quicksort
+- **안전성**: **Stable**
+- **시간복잡도**: `O(N log N)` (최선·평균·최악 모두)
+- **공간복잡도**: `O(N/2)` (보조 버퍼 `calloc((nmemb+1)/2, size)`)
+- **특징**: 캐시 지역성이 준수하고, 이미 정렬된 구간에서 병합을 건너뛰어 부분 정렬 입력에 강합니다. Clang/Linux 환경에서 가장 빠른 안정 정렬이어서 해당 조합의 `stable_sort`로 선택됩니다.
+
+
+### 1.3 🎉 `tsort` — Tim sort
+ 
+Python,Java의 Timsort를 C로 최적화 한 구현입니다. 입력을 Natural run으로 분할하고, 각 런이 `minrun`(32~64) 미만이면 binary insertion sort로 확장합니다. 분할된 런은 스택에 쌓고 **merge_collapse** 불변식을 유지하며 병합합니다. Galloping mode를 지원해 한쪽 시퀀스에서 연속된 원소가 반대쪽을 크게 앞지를 때 이진 탐색 기반 점프 병합으로 전환합니다.
+ 
+```c
+void tsort(void *base, const size_t number, const size_t width, CSTL_COMPARE cmp);
+```
+ 
+- **안전성**: **Stable**
+- **시간복잡도**: `O(N)` 최선(이미 정렬된 경우), `O(N log N)` 평균·최악
+- **공간복잡도**: `O(N)` (보조 버퍼 `malloc(len * sz)`)
+- **특징**: 실세계의 부분 정렬 입력에 대해 거의 선형 시간에 가까운 성능을 보입니다. 대부분의 OS/컴파일러 조합에서 `stable_sort`의 기본값입니다.
+
+
+### 1.4 🙏 `pdqsort` — Pattern-defeating Quicksort
  
 Orson Peters의 pdqsort를 C로 포팅한 구현입니다. 핵심 아이디어 세 가지를 결합합니다.
  
@@ -54,15 +57,17 @@ Orson Peters의 pdqsort를 C로 포팅한 구현입니다. 핵심 아이디어 �
 2. **Pattern breaking**: 불균형이 감지되면 피벗 주변 원소들을 셔플하여 적대적 입력(adversarial input)을 무력화합니다.
 3. **Partial insertion sort**: 분할 후 8회 미만의 이동으로 완료되면 즉시 종료합니다.
 ```c
-void pdqsort(void *__base, size_t __nel, size_t __width,
-             int (*__compar)(const void *, const void *));
+pdqsort(void *base, size_t number, size_t width, CSTL_COMPARE cmp);
 ```
  
-- **Stability**: Unstable
-- **Time**: `O(N log N)` 최악(힙 폴백으로 보장), 부분 정렬 입력에서 `O(N)`에 근접
-- **Space**: `O(log N)` (명시적 재귀 스택 `PDQ_MAX_STACK`)
-- **특징**: 불안정 정렬 중 평균 성능이 가장 우수합니다. 대부분의 플랫폼에서 `cstl_unstable_sort`의 기본값입니다.
-### 1.5 `rsort` — LSD Radix sort
+- **안전성**: Unstable
+- **시간복잡도**: `O(N log N)` 최악(힙 폴백으로 보장), 부분 정렬 입력에서 `O(N)`에 근접
+- **공간복잡도**: `O(log N)` (명시적 재귀 스택 `PDQ_MAX_STACK`)
+- **특징**: 불안정 정렬 중 평균 성능이 가장 우수합니다. 대부분의 플랫폼에서 `sort`의 기본값입니다. 
+
+* 불안정 정렬이 더 빠른것은 아닙니다. 컴파일러/OS에 따라 msort, tsort가 더 빠를 수 있습니다.
+
+### 1.5 👀 `rsort` — LSD Radix sort
  
 32비트·64비트 정수 전용 **Least Significant Digit** 기수 정렬입니다. 1바이트(256 버킷) 단위로 4회(32비트) 또는 8회(64비트) 패스를 수행하며, 부호 비트를 XOR 마스킹(`key ^ sign_mask`)해 부호 있는 정수를 올바른 순서로 정렬합니다.
  
@@ -75,23 +80,24 @@ static void rsort64(int64_t *__base, size_t n);
  
 타입 검증은 `sizeof(*base) == 4 || sizeof(*base) == 8` 정적 assertion으로 수행되며, 비교 함수(`cmp`)가 필요 없습니다.
  
-- **Stability**: Stable
-- **Time**: `O(N · k)` (`k`는 바이트 수: 4 또는 8)
-- **Space**: `O(N)` (보조 버퍼)
+- **안정성**: Stable
+- **시간잡도**: `O(N · k)` (`k`는 바이트 수: 4 또는 8)
+- **공간복잡도**: `O(N)` (보조 버퍼)
 - **제약**: `int32_t`/`int64_t`(또는 동일 크기의 정수형)에만 사용 가능. 실수·문자열·구조체에는 사용할 수 없습니다.
 - **특징**: 비교 기반이 아니므로 `N log N` 하한을 돌파합니다. 벤치마크상 정수 정렬에서 압도적으로 빠릅니다.
+
+
 ### 1.6 `pmsort` — Parallel Merge sort
  
 pthreads 기반 병렬 머지 소트입니다. `PS_SEQ_CUTOFF` 이하의 구간은 `msort`로 순차 처리하고, 그 이상에서는 좌/우 부분을 별도 스레드로 분기합니다. 재귀 깊이가 `PS_MAX_DEPTH`에 도달하면 추가 분기를 멈추고 순차 실행합니다.
  
 ```c
-void pmsort(void *mem, const size_t len, const size_t size_elem,
-            int (*cmp)(const void *, const void *));
+void pmsort(void *base, const size_t number, const size_t width, CSTL_COMPARE cmp);
 ```
  
-- **Stability**: **Stable** (`msort`를 베이스로 함)
-- **Time**: `O(N log N / P + N)` (`P`는 가용 코어 수)
-- **Space**: `O(N)` (전체 범위 보조 버퍼 `malloc(len * size_elem)`)
+- **안정성**: **Stable** (`msort`를 베이스로 함)
+- **시간복잡도**: `O(N log N / P + N)` (`P`는 가용 코어 수)
+- **공간복잡도**: `O(N)` (전체 범위 보조 버퍼 `malloc(len * size_elem)`)
 - **특징**: 대규모 입력(벤치마크 기준 수천 ms 단위)에서만 이득이 있으며, 작은 입력에서는 `msort`로 자동 폴백됩니다. TCC 환경에서는 pthreads 스핀업 비용 대비 이득이 커 가장 큰 가속을 보입니다.
 ---
  
@@ -193,41 +199,36 @@ int cmp_int(const void *a, const void *b) {
 }
  
 int main(void) {
-    cstl_vector(int) v;
-    cstl_vector_init(v);
-    for (int i = 10; i >= 1; --i) cstl_vector_push_back(v, i);
+    VECTOR(int) v = new_vector(int);
+
+    for (int i = 10; i >= 1; --i) {
+        push_back(v, i);
+    }
  
-    // 불안정 정렬: vector/deque → cstl_unstable_sort, list → qsort 기반
-    cstl_sort(v, cmp_int);
+    // 불안정 정렬: vector/deque → cstl_unstable_sort,     list → qsort 기반
+    sort(v, cmp_int);
  
-    // 안정 정렬: vector/deque → cstl_best_stable_sort, list → msort 기반
-    cstl_stable_sort(v, cmp_int);
+    // 안정 정렬: vector/deque → cstl_best_stable_sort,    list → msort 기반
+    stable_sort(v, cmp_int);
  
-    cstl_vector_free(v);
+    destroy(v);
     return 0;
 }
 ```
  
-비교 함수를 생략하면 타입 이름 기반 기본 비교자(`CSTL_LESS(type_name)`)가 선택되고, 그마저 없으면 `memcmp`가 폴백으로 사용됩니다.
+비교 함수를 생략하면 타입 이름 기반 기본 비교자(`LESS(type_name)`)가 선택되고, 그마저 없으면 `memcmp`가 폴백으로 사용됩니다.
  
 | 매크로 | 디스패치 대상 |
 |--------|---------------|
-| `cstl_sort` (vector/deque) | `cstl_unstable_sort` (= 플랫폼별 기본 불안정 정렬) |
-| `cstl_sort` (list) | 리스트 전용 quicksort(`__cstl_list_qsort`) |
-| `cstl_stable_sort` (vector/deque) | `cstl_best_stable_sort` (= 플랫폼별 기본 안정 정렬) |
-| `cstl_stable_sort` (list) | 리스트 전용 merge sort(`__cstl_list_msort`) |
+| `sort` (vector/deque) | `unstable_sort` (= 플랫폼별 기본 불안정 정렬) |
+| `sort` (list) | 리스트 전용 quicksort(`__cstl_list_qsort`) |
+| `stable_sort` (vector/deque) | `stable_sort` (= 플랫폼별 기본 안정 정렬) |
+| `stable_sort` (list) | 리스트 전용 merge sort(`__cstl_list_msort`) |
  
-### 6.2 `USE_CSTL_FUNC` 단축명
+### 6.2 `C++ 컴파일러`
  
-`USE_CSTL_FUNC`를 정의하면 더 짧은 이름이 활성화됩니다.
+C++ 컴파일러에서는 `sort` 대신 `csort`가 정의되고, `stable_sort` 대신 `cstable_sort`를 사용해야 합니다.
  
-```c
-#define USE_CSTL_FUNC
-#include "opencstl.h"
- 
-// csort(v, cmp)         == cstl_sort(v, cmp)
-// cstable_sort(v, cmp)  == cstl_stable_sort(v, cmp)
-```
  
 ### 6.3 저수준 직접 호출
  
@@ -261,6 +262,8 @@ int main(void) {
 ## 7. See also
  
 - [Container overview](../home)
-- [Compare functions (`CSTL_LESS`, `Greater`, `Less`)](./Compare)
-- [Vector](./Vector) · [List](./List) · [Deque](./Deque)
+- [Compare functions (`Greater`, `Less`)](./Compare)
+- [Vector](./Vector) 
+- [List](./List) 
+- [Deque](./Deque)
  
