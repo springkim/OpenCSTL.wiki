@@ -10,7 +10,7 @@ Compiler support: <a href="https://gcc.gnu.org/">gcc</a>, <a href="https://clang
 
 ### General utilities library
 
-### Sorting library
+### [Sorting algorithm](https://github.com/springkim/OpenCSTL/wiki/Sorting-Algorithm)
 
 ### Logging library
 
