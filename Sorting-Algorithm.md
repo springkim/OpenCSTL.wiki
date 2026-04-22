@@ -9,9 +9,9 @@ OpenCSTL은 컨테이너 원소의 타입·규모·안정성 요구에 맞춰 �
 * **[rsort](https://github.com/springkim/OpenCSTL/blob/master/opencstl/rsort.h)**: LSD Radix sort
 * **[pmsort](https://github.com/springkim/OpenCSTL/blob/master/opencstl/pmsort.h)**: Parallel Merge sort (pthread 사용)
 ---
- 
-## 1. Algorithms
- 
+  
+ <h2 align="center">Algorithms</h2>
+
 ### 1.1 😭 `qsort` — Default qsort
  
 `stdlib.h`에서 제공하는 표준 `qsort`를 그대로 사용합니다. 별도 구현 없이 `<stdlib.h>`의 구현에 의존하므로 플랫폼과 컴파일러(특히 MSVC와 GCC)에 따라 성능 편차가 큽니다. 비교 기반, 불안정 정렬이며, 일반적으로 introsort/quicksort로 구현되어 있습니다.
